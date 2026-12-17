@@ -109,3 +109,23 @@ def test_ask_ai_sends_question_and_returns_answer():
 
 def test_ask_ai_without_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
+
+
+def test_database_connection_accepts_string_path(tmp_path):
+    conn = connect_database(str(tmp_path / "string.db"))
+    assert conn.execute("SELECT 1").fetchone()[0] == 1
+    conn.close()
+
+
+def test_get_all_records_restores_committed_csv(tmp_path):
+    conn = connect_database(tmp_path / "test.db")
+    df = get_all_records(conn)
+    assert len(df) > 0
+    conn.close()
+
+
+def test_get_all_records_keeps_existing_data(tmp_path):
+    conn = make_records(tmp_path)
+    df = get_all_records(conn)
+    assert df["name"].tolist() == ["a", "b"]
+    conn.close()

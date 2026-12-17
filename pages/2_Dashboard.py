@@ -20,6 +20,13 @@ if df.empty:
 text_columns = list(df.select_dtypes(exclude="number").columns)
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
+if not text_columns:
+    st.info("The dashboard needs at least one text column to group rows.")
+    st.stop()
+if not number_columns:
+    st.info("The dashboard needs at least one number column to measure.")
+    st.stop()
+
 category = st.sidebar.selectbox("Group by (text column)", text_columns)
 value = st.sidebar.selectbox("Measure (number column)", number_columns)
 

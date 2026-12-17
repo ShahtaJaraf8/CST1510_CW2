@@ -17,6 +17,10 @@ streamlit run main.py
 To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`
 and add your Groq or OpenAI API key. Never upload `secrets.toml`.
 
+When deployed, the app initializes its records table from the committed `DATA/raw.csv`
+if the SQLite database does not yet contain one. The SQLite database is local to the
+running app, so changes made through Manage may not persist across redeployments.
+
 ## What is in it
 
 | File | Job |

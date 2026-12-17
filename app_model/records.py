@@ -1,6 +1,10 @@
+import sqlite3
+from pathlib import Path
+
 import pandas as pd
 
 TABLE = "records"
+RAW_CSV = Path(__file__).parent.parent / "DATA" / "raw.csv"
 
 
 def load_csv(conn, csv_path):
@@ -12,17 +16,34 @@ def load_csv(conn, csv_path):
 
 def get_columns(conn):
     """The column names of the records table."""
+    ensure_records_loaded(conn)
     cur = conn.cursor()
     cur.execute(f"SELECT * FROM {TABLE} LIMIT 0")
     return [column[0] for column in cur.description]
 
 
+def ensure_records_loaded(conn):
+    """Load the checked-in CSV when the app database has no records table."""
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        (TABLE,),
+    )
+    if cursor.fetchone():
+        return
+    if not RAW_CSV.exists():
+        raise sqlite3.OperationalError("The records table and DATA/raw.csv are both missing.")
+    load_csv(conn, RAW_CSV)
+
+
 def get_all_records(conn):
     """Every row, as a table, with a row_id column at the front."""
+    ensure_records_loaded(conn)
     return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", conn)
 
 
 def count_records(conn):
+    ensure_records_loaded(conn)
     cur = conn.cursor()
     cur.execute(f"SELECT COUNT(*) FROM {TABLE}")
     return cur.fetchone()[0]

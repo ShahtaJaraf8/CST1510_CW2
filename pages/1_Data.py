@@ -9,12 +9,7 @@ require_login()
 
 st.title("Data")
 conn = connect_database()
-
-try:
-    df = get_all_records(conn)
-except Exception:          # the records table does not exist yet
-    st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
-    st.stop()
+df = get_all_records(conn)
 
 # search
 left, right = st.columns([1, 2])
